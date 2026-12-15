@@ -1,0 +1,196 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathbb T}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ind}{\mathbf 1}
+\title{A transition at the square of the logarithm\\
+in two-dimensional pair correlation}
+\author{Companion to \emph{A sharp logarithmic exponent for joint additive energy}}
+\date{}
+\begin{document}
+\maketitle
+For $\alpha,\beta\in\T=\R/\Z$ and a fixed integer perturbation
+$(v_n)$ put
+\[
+ x_n=(n\alpha,(n+v_n)\beta)\in\T^2,\qquad
+ R_N(S)=\frac1N\sum_{\substack{m,n\le N\\m\ne n}}
+ \sum_{\ell\in\Z^2}\ind_S\big(\sqrt N(x_m-x_n+\ell)\big).
+\]
+Lebesgue measure on $\T^2$ is the parameter measure.
+
+\begin{theorem}\label{th:transition}
+For each fixed $A>0$ let $v_n=\lfloor(\log n)^A\rfloor$.
+\begin{enumerate}
+\item If $A>2$, then for almost every $(\alpha,\beta)$,
+$R_N(S)\to |S|$ for every bounded Jordan measurable $S\subset\R^2$.
+\item If $0<A\le2$, then for almost every $(\alpha,\beta)$,
+$\limsup_N R_N([-s,s]^2)=\infty$ for every $s>0$.
+This second conclusion holds for any fixed integer perturbation with
+\begin{equation}\label{eq:osc}
+  \max_{N/2<n\le N}|v_n-v_N|=O(\log N).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+The first assertion uses Theorem~1 of the companion paper \cite{J}.
+The negative assertion is independent of that paper. The example
+differs from $(n,\lfloor n(\log n)^A\rfloor)$, $1\le A\le2$, in
+Bera, Das and Mukhopadhyay \cite[Theorem 1.5]{BDM}. Both marginal
+sequences in our model are asymptotic to $n$, and neither has metric
+Poissonian pair correlation by \cite[Theorem 2]{J}. Nor is our
+integer perturbation the real sequence $n+\log n$ studied in
+\cite[Theorem 1.2]{T}; we use no result of that preprint.
+
+\section*{Energy above the transition}
+For fixed $A>2$ write $f(t)=(\log t)^A$ and $K=(\log N)^{A-1}$.
+Let $E_N$ count ordered equal differences among the integer vectors
+$(n,n+v_n)$ with indices up to $N$. We claim
+\[
+ \frac{N^3}{K}\ll_A E_N\ll_A \frac{N^3\log(2K)}{K}.
+\]
+The lower bound follows by Cauchy--Schwarz: among the last half
+there are only $O_A(NK)$ possible differences, since the oscillation
+of $f$ there is $O_A(K)$. For the upper bound, quadruples with
+any index below $\sqrt N$ contribute $O(N^{5/2})$, since the first
+coordinate determines the fourth index from any three. Zero
+differences contribute $N^2$.
+
+For $t\in[\sqrt N,N]$ and $N$ sufficiently large,
+\[
+ -f''(t)=A(\log t)^{A-2}\frac{\log t-(A-1)}{t^2}
+ \gg_A K/N^2 .
+\]
+For each $h\ge1$ the function $f(t+h)-f(t)$ therefore decreases
+at speed $\gg_A hK/N^2$ in the remaining range. The multiplicity
+of any fixed integer difference $v_{n+h}-v_n$ is
+$O_A(\min(N,1+N^2/(hK)))$, since the real difference must lie in
+an interval of length two. Multiply by $N$ and sum over $1\le h<N$,
+splitting at $N/K$ and including both signs. This proves the claim.
+In particular the saving beats $(\log N)^{1+\varepsilon}$ for
+some $\varepsilon>0$ but no power saving in $N$ is possible.
+The joint energy criterion in \cite{J} applies since each integer
+coordinate is strictly increasing.
+
+\section*{Two simultaneous strips}
+
+\begin{lemma}\label{le:strips}
+Fix an integer $B\ge1$ and $0<\delta<1/4$. Write $M=2^j$,
+$N=B^2M^2$. For almost every $(\alpha,\beta)$ there are infinitely
+many $j\ge1$ with coprime integers $M<h,k\le 2M$ satisfying
+\[
+  \|h\alpha+k\beta\|\le\delta/N,\qquad \|k\beta\|\le\delta/j ,
+\]
+where $\|\cdot\|$ is distance to the nearest integer.
+\end{lemma}
+
+\begin{proof}
+Use the Fej\'er kernel
+$K_H(t)=H^{-1}|\sum_{r=1}^H\exp(2\pi i r t)|^2$ and the cutoffs
+\[
+ B_{\rho,H}=\ind_{\{\|t\|\le\rho/2\}}*K_H
+ \quad (0<\rho<1/4).
+\]
+Each cutoff lies in $[0,1]$, has mean $\rho$, Fourier support
+$|m|<H$ and coefficients bounded by $\rho$. Its integral outside
+$\|t\|\le\rho$ is $O(1/H)$ by
+$K_H(t)\ll 1/(H\|t\|^2)$ and convolution.
+
+For each eligible pair form
+\[
+ F_{h,k}=B_{\delta/N,Nj^4}(h\alpha+k\beta)\,
+         B_{\delta/j,j^5}(k\beta).
+\]
+The two arguments are independent Haar variables by surjectivity
+of the triangular torus map. Thus $\E F_{h,k}=\mu_j=\delta^2/(Nj)$.
+There are $\gg M^2$ eligible pairs for large $j$: the number
+excluded is at most
+$\sum_{r=2}^{2M}(M/r+1)^2\le 3M^2/4+O(M\log M)$.
+The means sum to infinity, while the expected mass outside the
+two required strips, summed over all pairs, is finite. Indeed its
+bound per pair is
+$O((Nj^4)^{-1}\delta/j+j^{-5}\delta/N)$.
+
+We show that the absolute covariances of all distinct pairs are
+summable. Use primes to distinguish the second index set, ordered
+so $j'\ge j$. The vectors $(h,k),(h',k')$ are non-proportional:
+the boxes are disjoint across scales and the vectors primitive.
+By Fourier expansion each covariance is bounded by $\mu_j\mu_{j'}$
+times the number of nonconstant matches
+\begin{equation}\label{eq:match}
+ mh=m'h',\qquad (m+n)k=(m'+n')k',
+\end{equation}
+with $|m|<Nj^4$, $|n|<j^5$ and the primed analogues.
+The all-zero tuple has been removed.
+
+If $m=0$, then $m'=0$, $nn'\ne0$ and
+$M'\le 2j^5 M$. Hence $j'=O(j)$. Given $h,h',k,n,n'$ there
+is at most one $k'$. Across the two boxes the count is
+$O(j^{10}M^2 M')$. Otherwise put $g=\gcd(h,h')$ and write
+$m=\ell h'/g$, $m'=\ell h/g$, $\ell\ne0$. Since
+$h'/g\le |m|$, now $M'\ll_B M^3 j^4$ and again $j'\ll_B j$.
+The second equation gives
+\[
+ \ell(h'k-hk')=g(n'k'-nk).
+\]
+The nonzero determinant fixes $\ell$ once the other variables
+are given. Also $|h'k-hk'|\ll_B g j^5 M'$. Given $h,h',k$
+this leaves $O_B(1+g j^5 M'/M)$ choices of $k'$. Using
+\[
+ \sum_{M<h\le2M}\sum_{M'<h'\le2M'}\gcd(h,h')
+ \le\sum_{r\le2M} r\lfloor 2M/r\rfloor\lfloor 2M'/r\rfloor
+ \ll jMM',
+\]
+then summing over $k,n,n'$, we get $O_B(j^{16}M(M')^2)$
+matches in this case. Multiplication by $\mu_j\mu_{j'}\ll
+(MM')^{-2}$ gives $O_B(j^{16}/M)$ for both cases together,
+summable even after the $O_B(j)$ choices of $j'$.
+
+Since $0\le F_{h,k}\le1$, any initial sum of these variables has
+variance at most its mean plus a bounded constant. Along cutoffs
+where the means first reach $r^2$, $r=1,2,\ldots$, Chebyshev and
+Borel--Cantelli force the sums to diverge almost surely. The
+finite expected leakage is almost surely finite, proving the lemma.
+\end{proof}
+
+\section*{Concentration below the transition}
+Assume \eqref{eq:osc}, which holds for $0<A\le2$ by the mean
+value theorem on the logarithmic scale. For each $\delta$ in a
+countable sequence decreasing to zero take $B=\lceil1/\delta\rceil$.
+At the resonant indices of Lemma~\ref{le:strips}, every $N/2<n\le N$
+satisfies
+\[
+ \|h x_{n,1}+k x_{n,2}-v_N k\beta\|
+ \le\delta+|v_n-v_N|\delta/j \ll \delta .
+\]
+The constant is independent of $\delta$ once $j\ge\log B$, since
+$\log N=2\log B+2j\log2$. Partition each circle into
+$\lceil\sqrt N/s\rceil$ equal intervals. All cells meeting the
+last half of the points lie in the same strip enlarged by at most
+$(h+k)s/\sqrt N\le4s/B$. Its area is $O_s(\delta)$ by Haar
+uniformity. Each cell has area at least $s^2/(4N)$ for large
+$N$, so the number occupied by the last half is $O_s(\delta N)$.
+Cauchy--Schwarz on their occupancies, subtracting the diagonal,
+gives $R_N([-s,s]^2)\ge c_s/\delta-1$ with $c_s>0$
+independent of $\delta$. Take $\delta\downarrow0$ on the common
+full-measure set. This proves Theorem~\ref{th:transition}.
+
+\begin{thebibliography}{9}
+\bibitem{BDM} T. Bera, M. K. Das and A. Mukhopadhyay,
+\emph{On higher dimensional Poissonian pair correlation},
+arXiv:2207.02584v2, Theorem 1.5.
+\bibitem{J} \emph{A sharp logarithmic exponent for joint additive
+energy and metric Poissonian pair correlation}, accompanying
+research draft, Theorems 1 and 2.
+\bibitem{T} B. Tan, Z. Zhang and Q.-L. Zhou,
+\emph{Metric Poissonian Pair Correlation Property Part 1:
+The Case $n+\log n$}, arXiv:2610.22836, Theorem 1.2.
+\end{thebibliography}
+\end{document}
+

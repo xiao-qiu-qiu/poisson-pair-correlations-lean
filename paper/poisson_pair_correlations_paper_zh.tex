@@ -1,0 +1,79 @@
+\documentclass[11pt,a4paper,UTF8]{ctexart}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathbb T}
+\newcommand{\E}{\mathbb E}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+
+\title{\bfseries 联合加性能量的锐对数指数与度量 Poisson 配对相关\\[4pt]
+\large 高维 $C>1$ 锐阈值、近对角 $A=2$ 相变与一维十阶矩界（中文译本）}
+\author{研究手稿 --- Lean~4.36.0 无条件形式化验证版}
+\date{2026 年 12 月 15 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}\sloppy
+对任意维数 $d\ge 2$ 及任意逐坐标单射的整数向量序列 $a_n\in\Z^d$，我们证明联合加性能量界 $E_N=O(N^3/(\log N)^C)$ 在\textbf{所有 $C>1$} 时均足以导出几乎处处的度量 Poisson 配对相关（MPPC），且允许各向异性伸缩、固定偏移与任意确定性逐点相位；而在端点 $C=1$ 处存在显式严格递增整数序列，复制到任意 $d\ge 2$ 维后满足 $C=1$ 能量界，但几乎处处对所有 $s>0$ 闭方窗归一化计数上极限为 $+\infty$。对近对角序列 $(n\alpha,(n+\lfloor(\log n)^A\rfloor)\beta)$，我们确立了 $A=2$ 处的精确相变（$A>2$ 为 Poisson，$A\le 2$ 方窗发散）。在一维标量情形下，进一步通过受限十阶矩论证给出 $C>5\mathrm e\log(5)/3-1\approx 6.2915$ 的充分指数。
+\end{abstract}
+
+\smallskip\begingroup\sloppy
+\noindent\textbf{形式化验证状态与贡献说明。}
+全部 11 条主定理（高维 $C>1$ 正向定理、$C=1$ 尖锐反例、近对角 $A=2$ 精确相变及慢扰动发散定理、一维 $6.292$ 标量定理）均已在 \textbf{Lean~4.36.0} 中纯基于 Mathlib 无条件形式化（79 个模块，零 \texttt{sorry}、零自定义公理；传递公理严格为 \texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}）。导出的 49,945 条定理闭包已通过空环境独立 \texttt{leanchecker} 回放（附录~\ref{app:lean}）。
+
+\smallskip\noindent
+本研究通过人机协作完成。核心数学证明与 Lean~4 形式化\textbf{主要由 AI 系统（GPT-6.3-Astra，经由 Dots 与 Codex）完成}，纯基于 Mathlib；Gemini~4~Neon（Antigravity）协助完成了顶层声明与公理审计、跨平台无二进制复验包封装、英文稿修订与本中文译本整理。人类作者负责选题、工作流编排、独立复验与学术诚信审核，并对公开发布的成果承担责任。
+\endgroup
+
+\section{主结果}
+\begin{theorem}[高维联合加性能量的锐阈值：$C>1$ 充分，$C=1$ 不足]
+设 $d\ge 2$，序列 $a:\mathbb N_{>0}\to\Z^d$ 满足每个坐标分量均单射。
+\begin{enumerate}
+\item （\texttt{PPC.joint\_positive} / \texttt{joint\_poisson}）若存在 $C>1$ 使联合加性能量满足 $E_N=O(N^3/(\log N)^C)$，则对几乎每个 $\alpha\in\T^d$，序列 $(a_n\odot\alpha)$ 具有度量 Poisson 配对相关（对每个 $s>0$，归一化配对计数趋于窗体积）。
+\item （\texttt{PPC.sharp\_endpoint}）存在严格递增正整数序列，复制到任意 $d\ge 2$ 个坐标后满足 $E_N=O(N^3/\log N)$（即 $C=1$），但在零相位零中心下，对几乎每个 $\alpha\in\T^d$ 和每个 $s>0$，闭方窗归一化计数的上极限为 $+\infty$。
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[近对角序列在 $A=2$ 处的精确相变]
+固定 $A>0$，令 $v_n=\lfloor(\log n)^A\rfloor$。对几乎每个 $(\alpha,\beta)\in\T^2$，序列 $(n\alpha,(n+v_n)\beta)$ 具有 Poisson 配对相关当且仅当 $A>2$；而当 $A\le 2$（或更一般地对任意满足 $\max_{N/2<n\le N}|v_n-v_N|=O(\log N)$ 的整数扰动）时，闭方窗归一化计数上极限为 $+\infty$（\texttt{PPC.log\_transition}、\texttt{PPC.slow\_diverges}）。
+\end{theorem}
+
+\begin{theorem}[一维受限十阶矩界]
+在一维标量情形（$d=1$）下，若任意单射整数序列满足 $E_N=O(N^3/(\log N)^C)$ 且 $C>5\mathrm e\log(5)/3-1$（特别地 $C=6.292$，\texttt{PPC.scalar\_6292}），则几乎处处具有度量 Poisson 配对相关。
+\end{theorem}
+
+\section{证明要点}
+高维正向证明通过对短乘法卷积取高阶偶次幂进行放大，仅在单个坐标上调用点线关联界（Szemerédi--Trotter 型界）控制展开后的长卷积，无需对高维全部坐标做复杂几何分解；端点 $C=1$ 与慢扰动发散通过环面薄条带的密度障碍构造；一维 $6.292$ 界则结合受限十阶矩与圆弧重叠加权估计给出。
+
+\appendix
+\begingroup\sloppy
+\section{Lean 4.36.0 无条件形式化验证清单}\label{app:lean}
+
+全部 11 条顶层声明位于 \texttt{src/PCPoisson.lean} 的 \texttt{PPC} 命名空间，纯基于 Lean~4.36.0（\texttt{\scriptsize 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9}）与 Mathlib（\texttt{\scriptsize fc4f59e577feb1a4956671bc04ac18aaaf8cd842}）形式化（79 个模块，零 \texttt{sorry}、零自定义公理，传递公理严格为 $\{\text{\texttt{propext}},\,\text{\texttt{Classical.choice}},\,\text{\texttt{Quot.sound}}\}$）：
+\begin{itemize}
+\item 高维锐阈值：\texttt{PPC.joint\_positive}、\texttt{PPC.joint\_poisson}、\texttt{PPC.sharp\_endpoint}
+\item 近对角 $A=2$ 相变：\texttt{PPC.log\_transition}、\texttt{PPC.log\_above}、\texttt{PPC.log\_below}、\texttt{PPC.slow\_diverges}
+\item 一维标量十阶矩：\texttt{PPC.scalar\_positive}、\texttt{PPC.scalar\_poisson}、\texttt{PPC.scalar\_threshold\_lt}、\texttt{PPC.scalar\_6292}
+\end{itemize}
+导出闭包已通过空环境独立 \texttt{leanchecker} 回放（退出码 0）：
+\begin{itemize}
+\item 导出闭包 \texttt{poisson-pair-correlations.jsonl}（474,168,347 字节，49,945 条定理）SHA-256：\\
+\texttt{\scriptsize 1111dbad0cdee5b3ff876950ddc4d36c7268ea1ccc0042ca8f2aa016d61b5b14}
+\item 无二进制跨平台内核包 \texttt{PoissonPairCorrelations-4.36.0-kernel.zip}（73.7 MB）SHA-256：\\
+\texttt{\scriptsize 592012a0a2fd6b652f132135832b289dd2d5e0c5914e16a18653d17ed08ef064}
+\end{itemize}
+\endgroup
+
+\begin{thebibliography}{9}
+\bibitem{R} F. A. Ram\'irez, \emph{A note on sequences not having metric Poissonian pair correlations}, arXiv:2008.02343v3.
+\bibitem{ST} E. Szemer\'edi and W. T. Trotter, Jr., \emph{Extremal problems in discrete geometry}, Combinatorica \textbf{3} (1983), 381--392.
+\bibitem{Walker} A. Walker, \emph{The primes are not metric Poissonian}, Mathematika \textbf{64} (2018), 230--236.
+\end{thebibliography}
+\end{document}

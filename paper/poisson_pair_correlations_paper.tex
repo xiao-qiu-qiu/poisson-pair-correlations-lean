@@ -1,0 +1,540 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathbb T}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\lb}{\log(2N)}
+\newcommand{\ind}{\mathbf 1}
+\title{A sharp logarithmic exponent for joint additive energy\\
+and metric Poissonian pair correlation}
+\author{Research manuscript --- Unconditional Lean 4.36.0 Formalization}
+\date{15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For $d\ge2$ let the coordinates be arbitrary injective integer sequences,
+each multiplied by its own real parameter. We show that joint additive
+energy $O(N^3/(\log N)^{1+\varepsilon})$ suffices for metric Poissonian
+pair correlation. The logarithmic power is sharp. The proof amplifies
+a short multiplicative convolution by taking even powers, using an
+incidence bound in just one coordinate to control the resulting
+long convolution. We allow anisotropic scaling, fixed offsets and
+arbitrary deterministic point phases. In one dimension a different
+argument with a restricted tenth moment gives the sufficient exponent
+$C>5\ee\log(5)/3-1$ in $O(N^3/(\log N)^C)$. We also give a
+density obstruction using thin strips on the torus.
+\end{abstract}
+
+\smallskip\begingroup\sloppy
+\noindent\textbf{Verification status and attribution.}
+All eleven main results---including high-dimensional joint energy sufficiency for $C>1$ (\texttt{PPC.joint\_positive}, \texttt{PPC.joint\_poisson}), the sharp $C=1$ endpoint obstruction (\texttt{PPC.sharp\_endpoint}), the near-diagonal logarithmic phase transition at $A=2$ (\texttt{PPC.log\_transition}, \texttt{PPC.log\_above}, \texttt{PPC.log\_below}, \texttt{PPC.slow\_diverges}, accompanying \texttt{LogTransition.tex}), and the 1D restricted tenth-moment bound $C>5e\log(5)/3-1\approx 6.2915$ (\texttt{PPC.scalar\_6292}, \texttt{PPC.scalar\_positive})---have been unconditionally formalized in \textbf{Lean~4.36.0} purely over Mathlib (79 modules, zero \texttt{sorry}, zero custom axioms; transitive axioms strictly \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). The exported 49,945-theorem closure passes empty-environment \texttt{leanchecker --from-export} replay (Appendix~\ref{app:lean}).
+\endgroup
+
+\smallskip\noindent
+This work was conducted through human--AI collaboration. The core mathematical proofs and Lean~4 formalization were developed \emph{primarily by AI systems} (GPT-6.3-Astra via Dots and Codex) over Mathlib. Gemini~4~Neon (Antigravity) assisted with independent auditing, cross-platform binary-free verification-kit packaging, manuscript editing, and the Chinese edition. The human author directed problem selection, workflow orchestration, independent verification, and academic integrity review, and assumes responsibility for the published results.
+
+\section{Statements}
+
+Fix $d\ge1$ and vectors $a_n=(a_{ni})_{1\le i\le d}\in\Z^d$ such that
+$n\mapsto a_{ni}$ is injective for every $i$. Write
+\[
+ E_N=\#\{m,n,u,v\le N : a_m-a_n=a_u-a_v\},
+\]
+where indices start at one. Fix $\theta_i>0$ with $\sum_i\theta_i=1$,
+let $Y_i=N^{\theta_i}$ and put $D_N=\operatorname{diag}(Y_1,\ldots,Y_d)$.
+For fixed $b_n,\gamma\in\T^d=(\R/\Z)^d$ define
+\[
+ x_n(\alpha)=(a_{ni}\alpha_i)_{i=1}^d+b_n,\qquad
+ P_N(W)=\frac1N\sum_{\substack{m,n\le N\\m\ne n}}\,
+   \sum_{k\in\Z^d} W\big(D_N(x_m-x_n-\gamma+k)\big).
+\]
+The sum is independent of the lifts. We call $P_N(\ind_B)\to |B|$
+for every bounded Jordan measurable $B\subset\R^d$ the pair
+correlation conclusion. At $b_n=\gamma=0$, $\theta_i=1/d$ it includes
+the usual sup and Euclidean norm statistics by taking balls.
+
+\begin{theorem}\label{th:main}
+For each fixed choice of the data above the pair correlation conclusion
+holds for Lebesgue almost every $\alpha\in\T^d$ if
+$E_N\ll N^3/(\log N)^C$, where
+\[
+ C>1 \quad(d\ge2),\qquad
+ C>C_*:=\frac{5\ee\log 5}{3}-1\quad(d=1).
+\]
+The exceptional null set need not be uniform in the phases, offset
+or scaling exponents. In particular the hypothesis for $d\ge2$ is on
+joint energy, not on the energies of the individual coordinates.
+\end{theorem}
+
+\begin{theorem}\label{th:dense}
+Let $u_n$ be strictly increasing positive integers and $\sum_n1/u_n=\infty$.
+Take $a_{ni}=u_n$ in every coordinate and $b_n=\gamma=0$. In every
+dimension, for each fixed $\theta$ as above, almost every $\alpha$
+satisfies
+\[
+ \limsup_{N\to\infty} P_N(\ind_{[-s,s]^d})=\infty
+ \qquad\text{for every }s>0 .
+\]
+There are explicit such sequences with $E_N\ll N^3/\log N$.
+\end{theorem}
+
+Thus $1$ is the best possible universal logarithmic power in dimensions
+at least two. This is not an if-and-only-if test for individual sequences.
+The scalar gap between $1$ and $C_*$ is not resolved here.
+
+\paragraph{Comparison.}
+For the same sequence in every coordinate, Hinrichs et al.\
+\cite[Theorem 2]{HK} already proved the sufficient power $C>1$ for
+sup balls, and Bera, Das and Mukhopadhyay \cite[Theorem 1.3]{BDM}
+treated Euclidean balls. For different increasing integer sequences
+\cite[Theorem 1.1]{BDM} assumes $E_N\ll N^{3-\delta}$ for sup balls;
+their Theorem 1.4 for Euclidean balls in dimension two assumes
+$E_N\ll N^3\exp(-(\log N)^{1/2+\delta})$. Our joint-energy bound
+does not require the coordinates to be order-preserving or an
+individual coordinate to have low energy.
+
+In dimension one Bloom and Walker \cite[Theorem 6]{BW} proved a
+sufficient logarithmic condition and discussed $C>1$ as a possible
+threshold. The explicit sufficient exponent $14.71$ is given in
+\cite[Theorem 1.1]{BM}. We impose no upper bound on the integers.
+Theorem~\ref{th:dense} includes the primes, treated in dimension
+one by Walker \cite{Walker}. It concerns the actual reciprocal sum,
+not a series of energies. For scalar counterexamples with prescribed
+energy scales see also Ram\'irez \cite[Theorem 1.2]{R}; our purpose
+is sharpness for the joint criterion and an elementary construction.
+
+\section{One-coordinate incidences}
+
+For distinct integers $A$ of cardinality $N$, put
+$r_A(v)=\#\{(x,y)\in A^2:|x-y|=v\}$ for $v>0$, and extend by zero to
+$G=\Q_{>0}$, written multiplicatively. Define
+\[
+ R_A(q)=\sum_{v\in G}r_A(v)r_A(qv),\qquad
+ H(a/b)=\max(a,b)\quad ((a,b)=1,\ a,b>0).
+\]
+
+\begin{lemma}\label{le:inc}
+For finite $S\subset G$,
+\[
+ \sum_{q\in S}R_A(q)\ll N^3 |S|^{1/2},\qquad
+ \sum_{q\in G}R_A(q)^2\ll N^6\lb.
+\]
+\end{lemma}
+\begin{proof}
+Up to a constant the first sum counts pairs of distinct points of
+$A\times A$ on lines of positive slopes in $S$. For any one slope
+there are $N^2$ point incidences with its parallel lines, and no
+line has more than $N$ points. By the Szemer\'edi--Trotter theorem
+\cite{ST} the number of lines with at least $k$ points is
+$O(N^4/k^3+N^2/k)=O(N^4/k^3)$ for $2\le k\le N$.
+For $1\le|S|\le N^2$ split at $K=N/\sqrt{|S|}$. Lines with at most
+$K$ points contribute $O(KN^2|S|)$, and dyadic summation on the
+rest gives $O(N^4/K)$. For $|S|>N^2$ use the total $O(N^4)$.
+The $j$-th largest $R_A$ is therefore $O(N^3/\sqrt j)$, and there
+are at most $N^4$ nonzero terms. This proves the second bound,
+the multiplicative-energy estimate used in \cite[Theorem 3]{BW}.
+\end{proof}
+
+For a nonempty set $J$ of coordinates let $r_J(v)$ count ordered
+pairs of distinct indices with $(|a_{mi}-a_{ni}|)_{i\in J}=v$,
+extended by zero to $G^J$. Set
+\[
+ R_J(q)=\sum_{v\in G^J} r_J(v)r_J(qv),\qquad
+ S_J=\sum_{q\in G^J}\frac{R_J(q)}{\prod_{i\in J}H(q_i)} .
+\]
+Products and quotients of vectors here are coordinatewise. When
+$J$ is the full set, $\|r_J\|_2^2\le2^d E_N$ by Cauchy--Schwarz
+over signs. For a dyadic block $U_i\le H(q_i)<2U_i$,
+$U_i\in\{1,2,4,\ldots\}$, its contribution to $S_J$ is
+\begin{equation}\label{eq:projection}
+ \ll N^3\frac{\min_{i\in J} U_i}{\prod_{i\in J} U_i}.
+\end{equation}
+Indeed, projecting onto any single $i$ discards restrictions on
+pairs of differences; each pair determines just one quotient vector.
+Thus the unweighted sum is at most the corresponding marginal
+sum over $O(U_i^2)$ ratios, to which Lemma~\ref{le:inc} applies.
+For $|J|=1$ we get $S_J\ll N^3\lb$ by using $N^4/U_i$ beyond $N$.
+For $m=|J|\ge2$, setting $\xi=1-1/m$, the ratio in
+\eqref{eq:projection} is at most $(\prod U_i)^{-\xi}$, so that
+\begin{equation}\label{eq:tail}
+ S_J\ll_d N^3,\qquad
+ S_J(\max H(q_i)>Y)\ll_d N^3 Y^{-\xi}\quad(Y\ge1).
+\end{equation}
+
+\section{Power amplification in the product group}
+
+\begin{lemma}\label{le:amp}
+For $d\ge2$, $J=\{1,\ldots,d\}$ and each fixed $\eta>0$,
+\[
+ S_J\ll_{d,\eta} N^3(E_N/N^3)^{1-\eta}.
+\]
+\end{lemma}
+\begin{proof}
+Write $r=r_J$, $K=N^3/E_N\ge1$ and $Y=K^2$.
+By \eqref{eq:tail} the part with at least one height exceeding
+$Y$ is $O_d(N^3/K)$. For the other part consider the self-adjoint
+operator on $\ell^2(G^d)$
+\[
+ T=\sum_{\substack{q\in G^d\\H(q_i)\le Y\ \forall i}}
+       \frac{\tau_q}{\prod_i H(q_i)},\qquad
+ (\tau_q f)(v)=f(qv).
+\]
+Each translation is unitary, and the coefficients are invariant
+under inversion. For any fixed power of two $k\ge2$, repeated
+Cauchy--Schwarz gives
+\[
+ \langle r,Tr\rangle
+ \le\|r\|_2^{2-2/k}\langle r,T^k r\rangle^{1/k}.
+\]
+We claim that in one coordinate the coefficient of a reduced ratio
+$a/b$ in the $k$-th convolution power is
+$O_{k,\delta}(Y^\delta/H(a/b))$ for every fixed $\delta>0$.
+Indeed the products of numerators and denominators must be $at$ and
+$bt$ for some $t\le Y^k/H(a/b)$. The product of the $k$ weights is
+at most $1/(tH(a/b))$. The number of choices is at most
+$\tau_k(at)\tau_k(bt)$, with $\tau_k$ the ordered $k$-fold divisor
+function. Both arguments are at most $Y^k$. The elementary estimate
+$\tau_k(n)\ll_{k,\rho} n^\rho$ for each $\rho>0$ follows from
+$\tau_k(p^e)=\binom{e+k-1}{k-1}\le k^e$ for large primes and
+polynomial growth in $e$ for the finitely many remaining primes.
+This absorbs the divisor factors and the harmonic sum, proving the
+claim.
+
+The $d$-fold product bound and positivity of $R_J$ give
+$\langle r,T^k r\rangle\ll_{k,d,\delta} Y^{d\delta} S_J
+\ll_{k,d,\delta}Y^{d\delta}N^3$ by \eqref{eq:tail}, not by the
+lemma being proved. Hence the truncated part is
+$O_{k,d,\delta}(N^3 K^{-1+(1+2d\delta)/k})$.
+Choosing $k$ sufficiently large proves the result.
+\end{proof}
+
+\section{Fourier reduction and the metric step}
+
+First take $W\in C_c^\infty(\R^d)$ and write $e(t)=\exp(2\pi it)$.
+Periodization shows that the zero frequency contributes
+$(1-1/N)\int W$. The nonzero frequencies give
+\begin{equation}\label{eq:fourier}
+ \frac1{N^2}\sum_{h\ne0}
+ \widehat W(D_N^{-1}h)e(-h\cdot\gamma)
+ \left(\left|\sum_{n\le N}e(h\cdot x_n)\right|^2-N\right),
+ \qquad h\in\Z^d,
+\end{equation}
+of mean zero by injectivity. On squaring and integrating, nonzero
+terms require
+$h_i(a_{mi}-a_{ni})=h'_i(a_{ui}-a_{vi})$ in every coordinate.
+Thus the two frequency supports coincide, say with $J$. For each
+$i\in J$ the absolute frequencies run through multiples of a
+coprime pair $a,b$ whose ratio, up to inversion, is the ratio of
+absolute differences. Using rapid Fourier decay in each variable,
+the resulting factor is bounded, up to constants, by
+\[
+ \sum_{t\ge1}(1+ta/Y_i)^{-2}(1+tb/Y_i)^{-2}
+ \le Y_i/\max(a,b).
+\]
+The signs cost only a constant. Absolute convergence justifies
+the expansion, giving
+\begin{equation}\label{eq:var}
+ \operatorname{Var}P_N(W)
+ \ll_{W,d} N^{-4}\sum_{\varnothing\ne J\subseteq\{1,\ldots,d\}}
+   S_J\prod_{i\in J}Y_i .
+\end{equation}
+For $d\ge2$ every proper support costs $O_{W,d}(N^{-\min_i\theta_i}\lb)$.
+The full support contributes $O_{W,d,\eta}((E_N/N^3)^{1-\eta})$
+by Lemma~\ref{le:amp}. Under Theorem~\ref{th:main} these bounds
+give $O((\lb)^{-1-\nu})$ for some $\nu>0$.
+
+Here is the common last step, also used below for dimension one.
+It suffices for each fixed smooth test and tolerance that the
+probability of exceeding the tolerance from the limit be
+$O((\lb)^{-1-\nu})$ for some common $\nu>0$.
+Choose $1/(1+\nu)<\lambda<1$ and
+$N_j=\lfloor\exp(j^\lambda)\rfloor$. Borel--Cantelli gives convergence
+on these indices for countably many smooth upper and lower
+approximations to bounded rational boxes, with integrals tending to
+their volumes. For $N_j\le N\le N_{j+1}$ bound each box count from
+above by that at $N_{j+1}$ for a fixed slightly enlarged rational
+box and from below by that at $N_j$ for a slightly smaller one.
+Indeed each coordinate scaling ratio tends uniformly to $1$; the
+normalizing ratios do likewise. The bounds hold also for boxes
+away from zero because the offset and point phases do not change
+with $N$. Finite inner and outer box approximations now give every
+bounded Jordan set on the same full-measure set.
+
+\section{One dimension: restricting the frequency moment}
+
+In the scalar case \eqref{eq:projection} does not give a summable
+height tail. We instead discard a sparse set of \emph{frequencies}
+in $L^1$ before taking a second moment. The estimates below do not
+involve the sizes or prime factors of the differences $a_m-a_n$.
+
+Write $\Omega_o(n)$ for the number of prime factors of the odd
+part of $n$, counted with multiplicity. For fixed $0<w<3$ we use
+\begin{equation}\label{eq:sel}
+ \sum_{n\le X} w^{\Omega_o(n)}
+   \ll_w X(\log(2X))^{w-1}\quad (X\ge1).
+\end{equation}
+Here are details to specify the admissible range. Put
+$f(n)=w^{\Omega_o(n)}$. The Euler product and Mertens' prime
+harmonic estimate give
+$\sum_{n\le X} f(n)/n\ll_w(\log(2X))^w$, since $f(2)=1$
+and $w<3$. Also $\sum_{p^a\le t} f(p)^a\log p\ll_w t$,
+where $p$ runs through primes and $a\ge1$. For $a=1$ this is
+Chebyshev's bound. The powers of two contribute $O(\log(2t))$.
+For each of the finitely many odd $p\le \max(3,w^4)$ the geometric
+sum is $O_w(t)$ as $w<p$. For larger odd primes and $a\ge2$,
+$f(p)^a\le t^{1/4}$ and the unweighted sum is
+$O(\sqrt t\log(2t))$ by Chebyshev. Complete multiplicativity gives
+\[
+ \sum_{n\le X} f(n)\log n
+ =\sum_{m\le X} f(m)\sum_{p^a\le X/m} f(p)^a\log p
+ \ll_w X(\log(2X))^w .
+\]
+Split at $\sqrt X$, using the harmonic estimate below it. This proves
+\eqref{eq:sel}. Omitting prime two is important in the upper tail.
+
+For positive integers let $\chi$ denote a Steinhaus multiplicative
+function: give the primes independent uniform phases and extend
+completely multiplicatively. Only finitely many phases occur in any
+application. We use just the identity
+$\E\chi(u)\overline{\chi(v)}=\ind_{u=v}$.
+
+\begin{lemma}\label{le:moment}
+Let $1/5<z<1$, $X\ge2$, $L=\log(2X)$, $c>0$, and
+$\mathcal H=\{1\le h\le X:\Omega_o(h)\le c\log L\}$. Then
+\[
+ \E\left|\sum_{h\in\mathcal H}\chi(h)\right|^{10}
+ \ll_z X^5 L^{25z-9-5c\log z}.
+\]
+\end{lemma}
+\begin{proof}
+The moment counts $\prod_{i=1}^5 h_i=\prod_{j=1}^5 k_j$ with all
+ten factors in $\mathcal H$. On such a tuple
+$z^{\sum_i\Omega_o(h_i)}\ge L^{5c\log z}$. Insert this weight,
+remove the prime-count restrictions, and compensate by
+$L^{-5c\log z}$. Every product equality has a representation by a
+$5\times5$ matrix $(n_{ij})$ of positive integers with row products
+$h_i$ and column products $k_j$, by matching the occurrences of
+each prime on both sides. Counting all representations only increases
+the weighted sum. The weight factors as $\prod_{ij} z^{\Omega_o(n_{ij})}$.
+
+Write $U=\lfloor\log_2 X\rfloor$ and
+$u_{ij}=\lfloor\log_2 n_{ij}\rfloor$. Every row and column sum of
+the nonnegative integer matrix $u$ is at most $U$. By
+\eqref{eq:sel} each matrix of exponents contributes at most a
+constant times
+\[
+ 2^{5U-D}\prod_{ij}(1+u_{ij})^{z-1},\qquad
+ D=5U-\sum_{ij}u_{ij}.
+\]
+For $D>U/4$ the factor $2^{-D}$ absorbs even the crude count
+$(1+U)^{25}$. For $D\le U/4$ fix the row and column sums, in at
+most $(D+1)^{10}$ ways. The entries at least $U/100$ contain a
+perfect matching: otherwise some $k$ rows have such entries in at
+most $k-1$ columns, so their sum is at most
+$(k-1)U+25U/100$, contrary to $kU-D$. Reorder columns to make
+the matching diagonal, at a cost at most $5!$. Its weight is
+$\ll_z (1+U)^{5(z-1)}$.
+
+For $r=1,\ldots,5$ put
+\[
+ B_r(u)=\prod_{\substack{i\ne r\\j\ne i}}
+                   (1+u_{ij})^{5(z-1)/4}.
+\]
+The off-diagonal product is $\prod_r B_r(u)^{1/5}$. By
+H\"older its sum over matrices with the fixed margins and matching
+is at most $\prod_r(\sum_u B_r(u))^{1/5}$. For fixed $r$ the
+sixteen entries in $B_r$ determine the rest: the row sums determine
+all diagonal entries except $(r,r)$, and column sums then determine
+row $r$. As $5(z-1)/4>-1$ we have
+\[
+ \sum_u B_r(u)\le
+ \left(\sum_{v=0}^U(1+v)^{5(z-1)/4}\right)^{16}
+ \ll_z (1+U)^{16+20(z-1)} .
+\]
+Combining the two powers gives $25z-9$. Summing
+$2^{-D}(D+1)^{10}$ and restoring the compensation proves the lemma.
+\end{proof}
+
+\begin{proof}[Scalar part of Theorem~\ref{th:main}]
+Take $C>C_*$. Choose $c\in(\ee,3)$ sufficiently close to $\ee$
+and put $z=c/5$ so that
+\begin{equation}\label{eq:budget}
+ -3C+1+25z-9-5c\log z<-5.
+\end{equation}
+At $c=\ee$ this is precisely $C>C_*$. For $X\ge N$, $L=\log(2X)$,
+call $h$ good if $1\le h\le X$ and $\Omega_o(h)\le c\log L$.
+The other positive $h\le X$ number at most
+\[
+ c^{-c\log L}\sum_{h\le X} c^{\Omega_o(h)}
+ \ll_c X L^{c-1-c\log c}=X L^{-1-\sigma}
+\]
+up to an implied constant, with $\sigma=c(\log c-1)>0$.
+In \eqref{eq:fourier} use disjoint blocks $0<|h|\le N$ and
+$2^{j-1}N<|h|\le 2^j N$ for $j\ge1$, with $X=2^j N$ for each
+block ($j=0$ for the first). Classify $|h|$ using its block's $X$.
+For every $h\ne0$ the square in parentheses before subtraction
+of $N$ has expectation $N$. Since
+$|\widehat W(h/N)|\ll_W 2^{-3j}$, all discarded terms together
+have $L^1(\dd\alpha)$ norm $O_W((\lb)^{-1-\sigma})$.
+
+For a retained block let $F=\sum_{h\in\mathcal H}\chi(h)$ using
+\emph{all} good $h\le X$, and let
+$V=\sum_{v>0}r_A(v)\chi(v)$, $A=\{a_{n1}:n\le N\}$.
+Orthogonality in $\alpha$, followed by absolute values, bounds
+the squared $L^2$ norm of the block by
+\[
+ \ll_W N^{-4}2^{-6j}\E |VF|^2.
+\]
+Indeed the collision of signed frequencies times signed differences
+implies equality of their absolute products. The absolute count is
+bounded by four times the Steinhaus moment, with signs of the
+frequencies discarded. Enlarging the block is legitimate only
+\emph{after} taking absolute values.
+
+Now $\E|V|^2\le2E_N$, and
+$\E|V|^4=\sum_{q\in G}R_A(q)^2\ll N^6\lb$ by
+Lemma~\ref{le:inc}. H\"older and Lemma~\ref{le:moment} yield
+\begin{align*}
+ \E|VF|^2
+ &\le (\E|V|^2)^{3/5}(\E|V|^4)^{1/5}(\E|F|^{10})^{1/5}\\
+ &\ll N^3 X(\lb)^{(1-3C)/5} L^{(25z-9-5c\log z)/5}.
+\end{align*}
+Since $L\le (1+j)\lb$, the geometric decay in $j$ absorbs the
+polynomial in $1+j$. Summing the block norms by the triangle
+inequality and using \eqref{eq:budget}, we obtain a squared
+$L^2$ norm of order $O_W((\lb)^{-1-\nu})$ for some $\nu>0$. Markov's
+inequality for the discarded part and Chebyshev's inequality for
+the rest give the required probability bound, decreasing $\nu$ if
+necessary. The common metric step proves the claim.
+\end{proof}
+
+\section{A reciprocal-sum obstruction}\label{sec:lower}
+
+\begin{proof}[Proof of Theorem~\ref{th:dense}]
+Fix $0<\delta<1/4$. We first find, for almost every $\alpha$,
+infinitely many $N$ admitting $h\in\Z^d\setminus\{0\}$ such that
+\begin{equation}\label{eq:dual}
+ |h_i|\le\delta N^{\theta_i}\quad(1\le i\le d),\qquad
+ \|h\cdot\alpha\|_{\R/\Z}\le\delta/u_N.
+\end{equation}
+In dimension one, choose an integer $B\ge1/\delta$.
+The usual monotone form of Khintchine's theorem
+\cite[p.~2, including note 1]{K} for the decreasing error
+$\delta/u_{Bq}$ gives \eqref{eq:dual} with $h=q$ and $N=Bq$:
+the error series diverges by monotonicity and the assumption.
+
+For $d\ge2$, take $N=2^j$. In the positive box $1\le h_i\le
+\lfloor\delta N^{\theta_i}\rfloor$ at least a quarter of the vectors
+are primitive, since the proportion with a common divisor is at most
+$\sum_{k\ge2}k^{-d}\le1/4+\int_2^\infty t^{-2}\dd t=3/4$.
+The box size is asymptotic to $\delta^d N$. Delete the entire box
+at $j-4$; we retain $\gg_{d,\delta}N$ primitive vectors for large $j$.
+Condensation gives $\sum_j 2^j/u_{2^j}=\infty$, so choose a residue
+class modulo $4$ along which this still holds. These sets of retained
+vectors are disjoint. Two distinct such positive primitive vectors
+are non-proportional, so their linear forms modulo one are independent
+uniform variables (the corresponding map of tori is onto). Hence
+the events in \eqref{eq:dual} have divergent sum of measures and
+are pairwise independent. The second moment bound, applied to any
+tail of the events, proves the assertion.
+
+At such an $N$ every point obeys $\|h\cdot x_n\|_{\R/\Z}\le\delta$
+for $n\le N$. Partition each circle into $\lceil Y_i/s\rceil$
+equal intervals. Every occupied cell lies inside
+$\|h\cdot x\|_{\R/\Z}\le(1+ds)\delta$, a strip of measure at most
+$2(1+ds)\delta$. As each cell has volume at least $(s/2)^d/N$
+for sufficiently large $N$, the number of occupied cells is at most
+$2(1+ds)\delta N(2/s)^d$. Pairs in the same cell are counted, so
+Cauchy--Schwarz gives
+\[
+ P_N(\ind_{[-s,s]^d})\ge
+ \frac{(s/2)^d}{2(1+ds)\delta}-1.
+\]
+Take a countable sequence $\delta\downarrow0$. The same resonant
+indices for each $\delta$ work for every fixed $s>0$.
+
+For an explicit example take consecutive blocks of sizes $M=2^j$,
+$j\ge1$. Choose the smallest prime $p>2j$; by Bertrand's postulate
+$p\le4j$. The block consists of
+\[
+ 2p i+(i^2\bmod p),\qquad 1\le i\le M,
+\]
+translated by the previous maximum (initially zero), with least
+nonnegative residues. It increases strictly; at every index of
+the block its value is $O(Mj)$, giving a divergent reciprocal sum.
+A positive difference uniquely determines $h=i-k>0$ because it
+differs from $2ph$ by less than $p$. If $p\nmid h$, reduction
+modulo $p$ determines $k\bmod p$ uniquely by $2hk+h^2$, so its
+multiplicity is at most $1+M/p$. The indices with $p\mid h$ give
+at most $M^2/p$ ordered positive pairs of multiplicity at most $M$.
+Including signs and the zero difference, the block energy is
+$O(M^3/p+M^2)=O(2^{3j}/j)$.
+The fourth root of the energy is the $L^4(\T)$ norm of the
+corresponding exponential sum. By the triangle inequality, including
+a possible partial last block (whose energy cannot increase), the
+fourth root for a prefix ending in block $j$ is
+$\ll\sum_{i\le j}2^{3i/4}i^{-1/4}\ll2^{3j/4}j^{-1/4}$.
+The repeated-coordinate joint energy equals this scalar energy,
+which proves the claim.
+\end{proof}
+
+\appendix
+\begingroup\sloppy
+\section{Unconditional Lean 4.36.0 formalization}\label{app:lean}
+
+Both the high-dimensional joint-energy threshold ($C>1$ sufficient, $C=1$ sharp counterexample), the near-diagonal $A=2$ phase transition (\texttt{LogTransition.tex}), and the one-dimensional $C>6.2915\ldots$ tenth-moment bound have been formalized unconditionally in Lean~4.36.0 (release \texttt{\scriptsize 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9}) purely over Mathlib commit \texttt{\scriptsize fc4f59e577feb1a4956671bc04ac18aaaf8cd842}.
+
+All eleven exported declarations live in \texttt{src/PCPoisson.lean} under namespace \texttt{PPC}:
+\begin{itemize}
+\item High-dimensional joint energy ($d\ge 2$): \texttt{PPC.joint\_positive}, \texttt{PPC.joint\_poisson}, \texttt{PPC.sharp\_endpoint};
+\item Near-diagonal $A=2$ phase transition: \texttt{PPC.log\_transition}, \texttt{PPC.log\_above}, \texttt{PPC.log\_below}, \texttt{PPC.slow\_diverges};
+\item One-dimensional restricted tenth moment: \texttt{PPC.scalar\_positive}, \texttt{PPC.scalar\_poisson}, \texttt{PPC.scalar\_threshold\_lt}, \texttt{PPC.scalar\_6292}.
+\end{itemize}
+
+Whole-corpus compilation (79 modules) and empty-environment \texttt{leanchecker --from-export} replay confirmed zero \texttt{sorry}, zero custom axioms, and transitive axiom union strictly $\{\text{\texttt{propext}},\,\text{\texttt{Classical.choice}},\,\text{\texttt{Quot.sound}}\}$ (\texttt{Lean default kernel accepts the solution}, exit code~0):
+\begin{itemize}
+\item Export \texttt{poisson-pair-correlations.jsonl} (474,168,347 bytes, 49,945 theorem records) SHA-256:\\
+\texttt{\scriptsize 1111dbad0cdee5b3ff876950ddc4d36c7268ea1ccc0042ca8f2aa016d61b5b14}
+\item Binary-free kernel bundle \texttt{PoissonPairCorrelations-4.36.0-kernel.zip} SHA-256:\\
+\texttt{\scriptsize 592012a0a2fd6b652f132135832b289dd2d5e0c5914e16a18653d17ed08ef064}
+\end{itemize}
+\endgroup
+
+\begin{thebibliography}{99}
+\bibitem{BDM} T. Bera, M. K. Das and A. Mukhopadhyay,
+\emph{On higher dimensional Poissonian pair correlation},
+J. Math. Anal. Appl., article 127686. Theorem numbers as in
+arXiv:2207.02584v2.
+\bibitem{BM} T. Bera and E. Malavika,
+\emph{Metric Poissonian pair correlation and additive energy},
+arXiv:2506.15274v2, Theorem 1.1.
+\bibitem{BW} T. F. Bloom and A. Walker,
+\emph{GCD sums and sum-product estimates}, Israel J. Math.
+\textbf{235} (2020), 1--11. Theorem numbers as in arXiv:1806.07849.
+\bibitem{HK} A. Hinrichs, L. Kaltenb\"ock, G. Larcher, W. Stockinger
+and M. Ullrich, \emph{On a multi-dimensional Poissonian pair
+correlation concept and uniform distribution}, Monatsh. Math.,
+doi:10.1007/s00605-019-01267-9.
+\bibitem{K} M. Hauke and F. A. Ram\'irez, \emph{The Duffin--Schaeffer
+conjecture with a moving target}, arXiv:2407.05344v1. Cited for
+the standard monotonicity convention, not for its main theorem.
+\bibitem{R} F. A. Ram\'irez, \emph{A note on sequences not having
+metric Poissonian pair correlations}, arXiv:2008.02343v3.
+\bibitem{ST} E. Szemer\'edi and W. T. Trotter, Jr.,
+\emph{Extremal problems in discrete geometry}, Combinatorica
+\textbf{3} (1983), 381--392.
+\bibitem{Walker} A. Walker, \emph{The primes are not metric Poissonian},
+Mathematika \textbf{64} (2018), 230--236.
+\end{thebibliography}
+\end{document}
+
